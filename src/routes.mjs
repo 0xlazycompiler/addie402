@@ -116,7 +116,13 @@ function dashboard(state, network) {
 <style>
 :root{--ink:#17131f;--muted:#6b6478;--violet:#7c3aed;--lilac:#9d7aff;--base:#f5f3ff;--card:#fff;--line:#e6e0f5}
 *{box-sizing:border-box}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;color:var(--ink);background:linear-gradient(180deg,var(--base),#fff 420px);line-height:1.55}
-main{max-width:62rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+main{max-width:62rem;margin:0 auto;padding:1rem 1.25rem 4rem}
+nav{position:sticky;top:0;z-index:10;display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap;padding:.9rem 1.25rem;background:rgba(245,243,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .brand{font-weight:800;font-size:1.2rem;color:var(--ink);text-decoration:none}nav .brand span{color:var(--violet)}
+nav a{color:var(--muted);text-decoration:none;font-weight:600}nav a:hover{color:var(--violet)}
+section{scroll-margin-top:5rem}.road{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem}
+.cta{display:inline-block;background:var(--violet);color:#fff!important;padding:.7rem 1.3rem;border-radius:999px;font-weight:700;text-decoration:none;margin:.6rem .5rem 0 0}
+.cta.ghost{background:#fff;color:var(--violet)!important;border:1px solid var(--line)}
 .hero{padding:2rem 0 1rem}.eyebrow{color:var(--violet);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.8rem}
 h1{font-size:clamp(2.6rem,7vw,4.5rem);line-height:1;margin:.4rem 0}h1 span{color:var(--violet)}
 .lede{font-size:1.15rem;max-width:42rem}.muted{color:var(--muted)}
@@ -133,31 +139,46 @@ code{background:var(--base);padding:.1rem .35rem;border-radius:.3rem;font-size:.
 pre{background:var(--ink);color:#f5f3ff;border-radius:1rem;padding:1rem 1.25rem;overflow-x:auto}
 a{color:var(--violet)}footer{margin-top:3rem;color:var(--muted);font-size:.95rem}
 </style></head>
-<body><main>
+<body>
+<nav><a class="brand" href="#top">Addie<span>402</span></a>
+<a href="#shop">Shop</a><a href="#how">How it works</a><a href="#roadmap">Roadmap</a><a href="#tutorial">Tutorial</a>
+<a href="https://youtu.be/C6CYoTFuyrU">Demo</a><a href="https://github.com/0xlazycompiler/addie402">GitHub</a></nav>
+<main id="top">
 <header class="hero">
 <p class="eyebrow">x402 on Stellar · ${escapeHtml(network)}</p>
 <h1>Addie<span>402</span></h1>
 <p class="lede"><strong>Addie adds it, pays for it, done.</strong> Online stores are built for humans — pictures,
 carts, checkout buttons. An AI agent cannot press any of that. Addie402 gives a store a checkout lane for
 agents: read the catalog, quote for free, then pay exactly the cart total over x402.</p>
+<p><a class="cta" href="#shop">See the shop</a><a class="cta ghost" href="https://youtu.be/C6CYoTFuyrU">Watch the demo (42s)</a></p>
 </header>
-<div class="steps">
+<section id="how"><h2>How it works</h2><div class="steps">
 <div class="step"><b>1. Compare</b><p>The agent quotes every store. Quotes are free.</p></div>
 <div class="step"><b>2. Refuse</b><p>Anything over budget is refused. The budget is a hard limit.</p></div>
 <div class="step"><b>3. Pay</b><p>Checkout is priced from the cart itself — exactly the total, no more, no less.</p></div>
-</div>
-<h2>Three stores, one shopping list</h2>
+</div></section>
+<section id="shop"><h2>Shop — three stores, one shopping list</h2>, one shopping list</h2>
 <p class="muted">Demo cart: notebook, pen, instant noodles, bottled water. With an $0.08 budget, Study Supply Co.
 at $0.09 is refused and Dorm Depot wins at $0.07.</p>
-${stores}
+${stores}</section>
 <h2>Orders</h2>
 <section class="card"><table><tr><th>Order</th><th>Store</th><th>Items</th><th class="num">Total</th><th>Status</th><th>Agent</th></tr>
 ${orderRows}</table></section>
-<h2>Send the agent shopping</h2>
+<section id="roadmap"><h2>Roadmap</h2>
+<div class="road">
+<div class="step"><b>Now — workshop</b><p>Three demo campus stores on Stellar testnet. Catalog, free quotes, budget refusal, x402 checkout priced from the cart. Checked by Wasit: 11/11 payment checks pass, mainnet read-only pass.</p></div>
+<div class="step"><b>Next — real stores</b><p>Connect a real shop catalog (the x402 Shopify Commerce pattern this adapts): a store picks which products agents may buy, orders arrive in its backend, paid in USDC.</p></div>
+<div class="step"><b>Later — marketplaces</b><p>The same lane for big marketplaces like eBay and Amazon, where an agent compares sellers, respects your budget, and checks out without a human clicking through pages built for people.</p></div>
+</div></section>
+<section id="tutorial"><h2>Tutorial — send the agent shopping</h2>
 <pre>npm run agent                 # default list, $0.08 budget
 npm run agent -- --budget 0.06  # too small: refuses, pays nothing</pre>
 <p class="muted">Without a payer key the agent stops at the 402 challenge and prints what would be paid.
 Demo catalog, in-memory orders: restarting the server resets the shop.</p>
+<pre>npm ci --ignore-scripts
+npm test     # 35/35 offline
+npm start    # dashboard on http://127.0.0.1:4413
+npx -y @wasit-dev/cli@0.8.0 run --read-only --start</pre></section>
 <footer>Built for the Wasit Labs “Build a Mini Agent” workshop ·
 <a href="https://github.com/0xlazycompiler/addie402">GitHub</a> ·
 <a href="https://github.com/wasit-labs/wasit/issues/118">Wasit report</a></footer>
