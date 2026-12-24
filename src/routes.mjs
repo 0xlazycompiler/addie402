@@ -16,9 +16,11 @@
 // first, priced at the PRICE fallback below, because its real total cannot be computed.
 // Note: @x402/express settles every answer below 400, redirects included. Refuse with 4xx or 5xx only.
 import express from "express";
-import { readFileSync } from "node:fs";
+import { createReadStream, readFileSync, statSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { paymentMiddlewareFromConfig } from "@x402/express";
 import { ExactStellarScheme } from "@x402/stellar/exact/server";
+import { renderLandingPage } from "./landing.mjs";
 import {
   ShopError,
   createShopState,
@@ -85,132 +87,12 @@ function parseCartBody(req, _res, next) {
   });
 }
 
-const escapeHtml = (value) =>
-  String(value).replace(
-    /[&<>"']/g,
-    (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        c
-      ],
-  );
-
 function dashboard(state, network) {
-  const cartSkus = ["notebook", "pen", "instant-noodles", "bottled-water"];
-  const totals = state.stores.map((store) => {
-    const products = storeView(store).products;
-    const cents = cartSkus.reduce((sum, sku) => {
-      const p = products.find((item) => item.sku === sku);
-      return sum + Math.round(parseFloat(p.priceUsd.replace("$", "")) * 100);
-    }, 0);
-    return { store, cents };
+  return renderLandingPage({
+    storeViews: state.stores.map((store) => storeView(store)),
+    orders: [...state.orders.values()].reverse(),
+    network,
   });
-  const cheapest = Math.min(...totals.map((t) => t.cents));
-  const stores = totals
-    .map(({ store, cents }) => {
-      const rows = storeView(store)
-        .products.map(
-          (p) =>
-            `<tr><td>${escapeHtml(p.name)}</td><td><code>${escapeHtml(p.sku)}</code></td>` +
-            `<td class="num">${escapeHtml(p.priceUsd)}</td><td class="num">${p.stock}</td></tr>`,
-        )
-        .join("");
-      const badge =
-        cents === cheapest
-          ? `<span class="badge">cheapest for the demo cart</span>`
-          : "";
-      return (
-        `<section class="card"><div class="card-head"><div><h3>${escapeHtml(store.name)}</h3>` +
-        `<p class="muted">${escapeHtml(store.tagline)} · <code>${escapeHtml(store.storeId)}</code></p></div>` +
-        `<div class="total"><span>demo cart</span><strong>$${(cents / 100).toFixed(2)}</strong>${badge}</div></div>` +
-        `<table><tr><th>Product</th><th>SKU</th><th class="num">Price</th><th class="num">Stock</th></tr>${rows}</table></section>`
-      );
-    })
-    .join("");
-  const orders = [...state.orders.values()].reverse();
-  const orderRows = orders.length
-    ? orders
-        .map(
-          (o) =>
-            `<tr><td><code>${escapeHtml(o.orderId)}</code></td><td>${escapeHtml(o.storeName)}</td>` +
-            `<td>${o.items.map((i) => `${escapeHtml(i.sku)} x${i.qty}`).join(", ")}</td>` +
-            `<td class="num">${escapeHtml(o.totalUsd)}</td><td><span class="badge">${escapeHtml(o.status)}</span></td>` +
-            `<td>${escapeHtml(o.agentId ?? "-")}</td></tr>`,
-        )
-        .join("")
-    : `<tr><td colspan="6" class="muted">No orders yet. Run <code>npm run agent</code> to send a buyer agent shopping.</td></tr>`;
-  return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Addie402 — add, pay, done</title><link rel="icon" href="/logo.png">
-<style>
-:root{--ink:#17131f;--muted:#6b6478;--violet:#7c3aed;--lilac:#9d7aff;--base:#f5f3ff;--card:#fff;--line:#e6e0f5}
-*{box-sizing:border-box}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;color:var(--ink);background:linear-gradient(180deg,var(--base),#fff 420px);line-height:1.55}
-main{max-width:62rem;margin:0 auto;padding:1rem 1.25rem 4rem}
-nav{position:sticky;top:0;z-index:10;display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap;padding:.9rem 1.25rem;background:rgba(245,243,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-nav .brand{display:flex;align-items:center;gap:.55rem;font-weight:800;font-size:1.2rem;color:var(--ink);text-decoration:none}nav .brand span{color:var(--violet)}
-nav .brand img{width:2.1rem;height:2.1rem;border-radius:.6rem}nav a{color:var(--muted);text-decoration:none;font-weight:600}nav a:hover{color:var(--violet)}
-section{scroll-margin-top:5rem}.road{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem}
-.cta{display:inline-block;background:var(--violet);color:#fff!important;padding:.7rem 1.3rem;border-radius:999px;font-weight:700;text-decoration:none;margin:.6rem .5rem 0 0}
-.cta.ghost{background:#fff;color:var(--violet)!important;border:1px solid var(--line)}
-.hero{padding:2rem 0 1rem}.eyebrow{color:var(--violet);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.8rem}
-h1{font-size:clamp(2.6rem,7vw,4.5rem);line-height:1;margin:.4rem 0}h1 span{color:var(--violet)}
-.lede{font-size:1.15rem;max-width:42rem}.muted{color:var(--muted)}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1rem;margin:2rem 0}
-.step,.card{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1.1rem 1.25rem;box-shadow:0 8px 30px rgba(124,58,237,.07)}
-.step b{color:var(--violet)}h2{margin:2.2rem 0 .8rem;font-size:1.6rem}h3{margin:0;font-size:1.25rem}
-.card{margin:1rem 0}.card-head{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:start}
-.total{text-align:right}.total span{display:block;color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em}
-.total strong{font-size:1.6rem;color:var(--violet)}
-.badge{display:inline-block;background:var(--base);color:var(--violet);border:1px solid var(--line);border-radius:999px;padding:.1rem .6rem;font-size:.78rem;font-weight:650;margin-left:.4rem}
-table{border-collapse:collapse;width:100%;margin-top:.8rem}th,td{border-bottom:1px solid var(--line);padding:.45rem .5rem;text-align:left}
-th{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.05em}.num{text-align:right}
-code{background:var(--base);padding:.1rem .35rem;border-radius:.3rem;font-size:.9em}
-pre{background:var(--ink);color:#f5f3ff;border-radius:1rem;padding:1rem 1.25rem;overflow-x:auto}
-a{color:var(--violet)}footer{margin-top:3rem;color:var(--muted);font-size:.95rem}
-</style></head>
-<body>
-<nav><a class="brand" href="#top"><img src="/logo.png" alt="Addie402 logo">Addie<span>402</span></a>
-<a href="#shop">Shop</a><a href="#how">How it works</a><a href="#roadmap">Roadmap</a><a href="#tutorial">Tutorial</a>
-<a href="https://youtu.be/C6CYoTFuyrU">Demo</a><a href="https://github.com/0xlazycompiler/addie402">GitHub</a></nav>
-<main id="top">
-<header class="hero">
-<p class="eyebrow">x402 on Stellar · ${escapeHtml(network)}</p>
-<h1>Addie<span>402</span></h1>
-<p class="lede"><strong>Addie adds it, pays for it, done.</strong> Online stores are built for humans — pictures,
-carts, checkout buttons. An AI agent cannot press any of that. Addie402 gives a store a checkout lane for
-agents: read the catalog, quote for free, then pay exactly the cart total over x402.</p>
-<p><a class="cta" href="#shop">See the shop</a><a class="cta ghost" href="https://youtu.be/C6CYoTFuyrU">Watch the demo (42s)</a></p>
-</header>
-<section id="how"><h2>How it works</h2><div class="steps">
-<div class="step"><b>1. Compare</b><p>The agent quotes every store. Quotes are free.</p></div>
-<div class="step"><b>2. Refuse</b><p>Anything over budget is refused. The budget is a hard limit.</p></div>
-<div class="step"><b>3. Pay</b><p>Checkout is priced from the cart itself — exactly the total, no more, no less.</p></div>
-</div></section>
-<section id="shop"><h2>Shop — three stores, one shopping list</h2>, one shopping list</h2>
-<p class="muted">Demo cart: notebook, pen, instant noodles, bottled water. With an $0.08 budget, Study Supply Co.
-at $0.09 is refused and Dorm Depot wins at $0.07.</p>
-${stores}</section>
-<h2>Orders</h2>
-<section class="card"><table><tr><th>Order</th><th>Store</th><th>Items</th><th class="num">Total</th><th>Status</th><th>Agent</th></tr>
-${orderRows}</table></section>
-<section id="roadmap"><h2>Roadmap</h2>
-<div class="road">
-<div class="step"><b>Now — workshop</b><p>Three demo campus stores on Stellar testnet. Catalog, free quotes, budget refusal, x402 checkout priced from the cart. Checked by Wasit: 11/11 payment checks pass, mainnet read-only pass.</p></div>
-<div class="step"><b>Next — real stores</b><p>Connect a real shop catalog (the x402 Shopify Commerce pattern this adapts): a store picks which products agents may buy, orders arrive in its backend, paid in USDC.</p></div>
-<div class="step"><b>Later — marketplaces</b><p>The same lane for big marketplaces like eBay and Amazon, where an agent compares sellers, respects your budget, and checks out without a human clicking through pages built for people.</p></div>
-</div></section>
-<section id="tutorial"><h2>Tutorial — send the agent shopping</h2>
-<pre>npm run agent                 # default list, $0.08 budget
-npm run agent -- --budget 0.06  # too small: refuses, pays nothing</pre>
-<p class="muted">Without a payer key the agent stops at the 402 challenge and prints what would be paid.
-Demo catalog, in-memory orders: restarting the server resets the shop.</p>
-<pre>npm ci --ignore-scripts
-npm test     # 35/35 offline
-npm start    # dashboard on http://127.0.0.1:4413
-npx -y @wasit-dev/cli@0.8.0 run --read-only --start</pre></section>
-<footer>Built for the Wasit Labs “Build a Mini Agent” workshop ·
-<a href="https://github.com/0xlazycompiler/addie402">GitHub</a> ·
-<a href="https://github.com/wasit-labs/wasit/issues/118">Wasit report</a></footer>
-</main></body></html>`;
 }
 
 export function createRoutes({
@@ -236,6 +118,60 @@ export function createRoutes({
     } catch {
       res.status(404).json({ error: "logo not found" });
     }
+  });
+
+  router.get("/demo-poster.png", (_req, res) => {
+    try {
+      res
+        .type("png")
+        .send(readFileSync(new URL("../docs/demo-poster.png", import.meta.url)));
+    } catch {
+      res.status(404).json({ error: "demo poster not found" });
+    }
+  });
+
+  router.get("/demo.mp4", (req, res) => {
+    const videoPath = fileURLToPath(
+      new URL("../docs/demo.mp4", import.meta.url),
+    );
+    let stat;
+    try {
+      stat = statSync(videoPath);
+    } catch {
+      return res.status(404).json({ error: "demo video not found" });
+    }
+    const fileSize = stat.size;
+    const range = req.headers.range;
+    if (range) {
+      const parts = range.replace(/bytes=/, "").split("-");
+      const start = parseInt(parts[0], 10);
+      const end = parts[1] ? parseInt(parts[1], 10) : fileSize - 1;
+      if (
+        Number.isNaN(start) ||
+        Number.isNaN(end) ||
+        start >= fileSize ||
+        end >= fileSize ||
+        start > end
+      ) {
+        return res
+          .status(416)
+          .set("Content-Range", `bytes */${fileSize}`)
+          .end();
+      }
+      res.writeHead(206, {
+        "Content-Range": `bytes ${start}-${end}/${fileSize}`,
+        "Accept-Ranges": "bytes",
+        "Content-Length": end - start + 1,
+        "Content-Type": "video/mp4",
+      });
+      return createReadStream(videoPath, { start, end }).pipe(res);
+    }
+    res.writeHead(200, {
+      "Content-Length": fileSize,
+      "Accept-Ranges": "bytes",
+      "Content-Type": "video/mp4",
+    });
+    return createReadStream(videoPath).pipe(res);
   });
 
   router.get("/stores", (_req, res) =>
