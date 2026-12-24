@@ -203,8 +203,10 @@ export function renderLandingPage({ storeViews, orders, network }) {
 
     /* ── Floating Pill Navbar (Koora signature) ── */
     .nav-wrap {
-      position: sticky;
+      position: fixed;
       top: 16px;
+      left: 0;
+      right: 0;
       z-index: 60;
       padding: 0 1rem;
       pointer-events: none;
@@ -318,6 +320,8 @@ export function renderLandingPage({ storeViews, orders, network }) {
     }
     .btn:active { transform: scale(0.97); }
     .btn-lg { height: 50px; padding: 0 26px; font-size: 0.96rem; }
+    .btn-icon { width: 42px; padding: 0; }
+    .btn-icon svg { width: 19px; height: 19px; }
     .btn-dark {
       background: var(--ink);
       color: var(--white);
@@ -353,7 +357,10 @@ export function renderLandingPage({ storeViews, orders, network }) {
     /* ── Hero Section ── */
     .hero {
       position: relative;
-      padding: 68px 0 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 112px 0 0;
       text-align: center;
       overflow: hidden;
     }
@@ -375,41 +382,12 @@ export function renderLandingPage({ storeViews, orders, network }) {
       position: relative;
       z-index: 2;
       max-width: 820px;
-      margin: 0 auto;
+      margin: auto;
+      padding-bottom: clamp(18px, 3svh, 36px);
     }
-    .announce-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.55rem;
-      padding: 6px 14px 6px 7px;
-      background: var(--white);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-pill);
-      box-shadow: 0 6px 18px rgba(86, 46, 211, 0.08);
-      font-size: 0.84rem;
-      font-weight: 600;
-      color: var(--ink-soft);
-      margin-bottom: 1.75rem;
-      transition: transform 0.2s ease, border-color 0.2s ease;
-    }
-    .announce-pill:hover {
-      transform: translateY(-1px);
-      border-color: var(--border-strong);
-    }
-    .announce-dot {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: var(--lavender-card);
-      color: var(--violet);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .announce-dot img { width: 18px; height: 18px; border-radius: 6px; }
     .hero h1 {
       margin: 0;
-      font-size: clamp(2.9rem, 7.2vw, 5.2rem);
+      font-size: clamp(2.8rem, min(7vw, 10.5svh), 5.2rem);
       font-weight: 800;
       line-height: 1.02;
       letter-spacing: -0.045em;
@@ -427,10 +405,10 @@ export function renderLandingPage({ storeViews, orders, network }) {
     }
     .hero-sub {
       max-width: 560px;
-      margin: 1.5rem auto 2.1rem;
-      font-size: clamp(1rem, 1.8vw, 1.15rem);
+      margin: clamp(0.9rem, 2.2svh, 1.5rem) auto clamp(1.2rem, 2.8svh, 2rem);
+      font-size: clamp(0.98rem, 1.7vw, 1.13rem);
       color: var(--muted);
-      line-height: 1.6;
+      line-height: 1.58;
     }
     .hero-ctas {
       display: flex;
@@ -440,7 +418,8 @@ export function renderLandingPage({ storeViews, orders, network }) {
       gap: 0.85rem;
     }
     .hero-meta {
-      margin-top: 1.1rem;
+      margin-top: clamp(0.65rem, 1.5svh, 1.1rem);
+      margin-bottom: 0;
       font-size: 0.82rem;
       color: var(--muted);
       font-weight: 500;
@@ -450,8 +429,9 @@ export function renderLandingPage({ storeViews, orders, network }) {
     .mascot-stage {
       position: relative;
       z-index: 2;
+      width: 100%;
       max-width: 1120px;
-      margin: 42px auto 0;
+      margin: 0 auto;
       padding: 0 1rem;
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -487,6 +467,17 @@ export function renderLandingPage({ storeViews, orders, network }) {
       max-width: 245px;
       height: auto;
       overflow: visible;
+    }
+    @media (min-width: 821px) {
+      .hero {
+        min-height: 100svh;
+        padding-top: clamp(92px, 11svh, 118px);
+      }
+      .blob-char svg {
+        width: auto;
+        height: clamp(135px, 24svh, 215px);
+        max-width: 100%;
+      }
     }
     @keyframes gentle-bob {
       0%, 100% { transform: translateY(0px); }
@@ -1198,7 +1189,7 @@ export function renderLandingPage({ storeViews, orders, network }) {
         gap: 1rem;
         margin-top: 32px;
       }
-      .blob-char svg { max-width: 190px; }
+      .blob-char svg { width: 100%; max-width: 190px; height: auto; }
     }
     @media (prefers-reduced-motion: reduce) {
       .blob-char, .eyebrow-pill .live-dot { animation: none; }
@@ -1222,7 +1213,9 @@ export function renderLandingPage({ storeViews, orders, network }) {
         <span>Addie<span class="accent-dot">402</span></span>
       </a>
       <div class="nav-actions">
-        <a class="btn btn-light hide-sm" href="https://github.com/0xlazycompiler/addie402" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn btn-light btn-icon hide-sm" href="https://github.com/0xlazycompiler/addie402" target="_blank" rel="noopener" aria-label="GitHub repository" title="GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.19-1.49 3.15-1.18 3.15-1.18.63 1.58.24 2.75.12 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+        </a>
         <a class="btn btn-dark" href="#sneak-peek">Watch demo</a>
         <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle menu" aria-expanded="false">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -1244,11 +1237,6 @@ export function renderLandingPage({ storeViews, orders, network }) {
     <section class="hero">
       <div class="hero-glow" aria-hidden="true"></div>
       <div class="container hero-inner">
-        <a class="announce-pill" href="#sneak-peek">
-          <span class="announce-dot"><img src="/logo.png" alt=""></span>
-          <span>Live on x402 · ${safeNetwork}</span>
-          <span aria-hidden="true">→</span>
-        </a>
         <h1>
           Addie adds it,<br>
           <span class="pill-word">pays for it,</span> done.
