@@ -18,6 +18,8 @@ Built for the Wasit Labs "Build a Mini Agent" workshop (x402 on Stellar), from t
 [wasit-starter](https://github.com/wasit-labs/wasit-starter) template. Report issue:
 [wasit-labs/wasit#118](https://github.com/wasit-labs/wasit/issues/118).
 
+**Try it live: https://addie402.conoisseur.xyz** — no account, no key, everything runs on Stellar testnet.
+
 [Watch the demo](https://youtu.be/C6CYoTFuyrU) (42 seconds).
 
 ## The shopping trip
