@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: addie402
+    runtime: node
+    plan: free
+    buildCommand: npm ci --ignore-scripts
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: OZ_API_KEY
+        sync: false
