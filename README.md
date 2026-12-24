@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/logo.jpg" alt="Addie402 logo" width="160"></p>
+<p align="center"><img src="docs/logo.png" alt="Addie402 logo" width="160"></p>
 
 # Addie402
 
@@ -11,7 +11,7 @@ that. Addie402 gives a store a checkout lane for agents instead. The agent reads
 quote, and pays over [x402](https://www.x402.org) on Stellar — exactly the cart total, because the price
 comes from the cart itself. The order lands in the store's order book like any other order.
 
-Addie is named for *add to cart*, the one button agents could never press. It is for people who run
+Addie is named for _add to cart_, the one button agents could never press. It is for people who run
 agents that need to buy things, and for shops that want those agents as customers.
 
 Built for the Wasit Labs "Build a Mini Agent" workshop (x402 on Stellar), from the
@@ -24,11 +24,11 @@ Built for the Wasit Labs "Build a Mini Agent" workshop (x402 on Stellar), from t
 
 Three demo campus stores sell the same things at different prices, so the agent has something to compare:
 
-| Store | Notebook | Pen | Instant noodles | Bottled water | Cart total |
-| --- | --- | --- | --- | --- | --- |
-| Campus Corner | $0.03 | $0.02 | $0.02 | $0.01 | $0.08 |
-| Dorm Depot | $0.02 | $0.01 | $0.03 | $0.01 | **$0.07** |
-| Study Supply Co. | $0.04 | $0.01 | $0.02 | $0.02 | $0.09 |
+| Store            | Notebook | Pen   | Instant noodles | Bottled water | Cart total |
+| ---------------- | -------- | ----- | --------------- | ------------- | ---------- |
+| Campus Corner    | $0.03    | $0.02 | $0.02           | $0.01         | $0.08      |
+| Dorm Depot       | $0.02    | $0.01 | $0.03           | $0.01         | **$0.07**  |
+| Study Supply Co. | $0.04    | $0.01 | $0.02           | $0.02         | $0.09      |
 
 You give Addie a shopping list and a budget. The budget is a hard limit, not a suggestion:
 
@@ -90,25 +90,25 @@ the dashboard is public. `HOST=0.0.0.0` and Render's `PORT` are already wired.
 
 Retries are safe on the shop side: the same `idempotencyKey` with the same cart returns the original order
 without decrementing stock twice; the same key with a different cart is a 409. One caveat: a retry that
-carries a *fresh* payment is settled again by the x402 middleware, even though no second order is created.
+carries a _fresh_ payment is settled again by the x402 middleware, even though no second order is created.
 
 ## Endpoints
 
 Free (no payment):
 
-| Route | What it does |
-| --- | --- |
-| `GET /` | HTML dashboard: stores, catalog with live stock, and orders |
-| `GET /health` | `{ ok: true, network }` — Wasit waits for this before a run |
-| `GET /stores` | The three stores |
-| `GET /stores/:storeId/catalog` | One store's products, prices and stock |
-| `POST /quote` | Price a cart: line items, `totalCents`, `totalUsd`, availability. Invalid cart → 400 |
-| `GET /orders`, `GET /orders/:orderId` | The order book (demo, in memory) |
+| Route                                 | What it does                                                                         |
+| ------------------------------------- | ------------------------------------------------------------------------------------ |
+| `GET /`                               | HTML dashboard: stores, catalog with live stock, and orders                          |
+| `GET /health`                         | `{ ok: true, network }` — Wasit waits for this before a run                          |
+| `GET /stores`                         | The three stores                                                                     |
+| `GET /stores/:storeId/catalog`        | One store's products, prices and stock                                               |
+| `POST /quote`                         | Price a cart: line items, `totalCents`, `totalUsd`, availability. Invalid cart → 400 |
+| `GET /orders`, `GET /orders/:orderId` | The order book (demo, in memory)                                                     |
 
 Paid (x402, exact scheme, USDC on Stellar):
 
-| Route | What it does |
-| --- | --- |
+| Route            | What it does                                                                                  |
+| ---------------- | --------------------------------------------------------------------------------------------- |
 | `POST /checkout` | Pay the cart total to place the order. Creates the order, decrements stock, returns a receipt |
 
 ```json
@@ -127,13 +127,13 @@ Paid (x402, exact scheme, USDC on Stellar):
 
 ## Checked by Wasit
 
-| Run | Result |
-| --- | --- |
-| Offline tests | 35/35 pass |
-| Wasit read-only, testnet | X402-01 to X402-05 PASS |
-| Wasit payment tier, testnet | **X402-01 to X402-11 PASS, conformant** — $0.03 settled exactly ([tx](https://stellar.expert/explorer/testnet/tx/bf0c748a4f919d39635f819343c0adc0290816345eecf58d7c6e179526364826)); broken, replayed, underpaid and expired payments refused; invalid cart refused and not charged |
-| Wasit read-only, mainnet (CI) | X402-01 to X402-05 PASS |
-| CI | [Pull request](https://github.com/0xlazycompiler/addie402/pull/1) read-only check, payment checks on push to `main`, mainnet read-only by hand |
+| Run                           | Result                                                                                                                                                                                                                                                                              |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Offline tests                 | 35/35 pass                                                                                                                                                                                                                                                                          |
+| Wasit read-only, testnet      | X402-01 to X402-05 PASS                                                                                                                                                                                                                                                             |
+| Wasit payment tier, testnet   | **X402-01 to X402-11 PASS, conformant** — $0.03 settled exactly ([tx](https://stellar.expert/explorer/testnet/tx/bf0c748a4f919d39635f819343c0adc0290816345eecf58d7c6e179526364826)); broken, replayed, underpaid and expired payments refused; invalid cart refused and not charged |
+| Wasit read-only, mainnet (CI) | X402-01 to X402-05 PASS                                                                                                                                                                                                                                                             |
+| CI                            | [Pull request](https://github.com/0xlazycompiler/addie402/pull/1) read-only check, payment checks on push to `main`, mainnet read-only by hand                                                                                                                                      |
 
 One rough edge worth knowing: the public x402.org facilitator timed out during verify twice, which first
 looked like a bug in this server. Switching the testnet facilitator to OpenZeppelin Built on Stellar made
@@ -166,7 +166,7 @@ src/settings.mjs   network, facilitator and payTo settings (from the starter, un
 test/              offline tests against a stand-in facilitator, plus the starter's safety tests
 ```
 
-One implementation detail: the cart body is parsed *before* the payment middleware runs, because the
+One implementation detail: the cart body is parsed _before_ the payment middleware runs, because the
 dynamic price reads the cart through the adapter's `getBody()`. Parsing never rejects early — a malformed
 body is answered with a 4xx by the checkout handler, after payment verification, so it is never settled.
 
