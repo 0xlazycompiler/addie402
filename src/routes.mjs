@@ -72,18 +72,30 @@ const escapeHtml = (value) =>
   String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 function dashboard(state, network) {
-  const stores = state.stores
-    .map((store) => {
+  const cartSkus = ["notebook", "pen", "instant-noodles", "bottled-water"];
+  const totals = state.stores.map((store) => {
+    const products = storeView(store).products;
+    const cents = cartSkus.reduce((sum, sku) => {
+      const p = products.find((item) => item.sku === sku);
+      return sum + Math.round(parseFloat(p.priceUsd.replace("$", "")) * 100);
+    }, 0);
+    return { store, cents };
+  });
+  const cheapest = Math.min(...totals.map((t) => t.cents));
+  const stores = totals
+    .map(({ store, cents }) => {
       const rows = storeView(store)
         .products.map(
           (p) =>
             `<tr><td>${escapeHtml(p.name)}</td><td><code>${escapeHtml(p.sku)}</code></td>` +
-            `<td>${escapeHtml(p.priceUsd)}</td><td>${p.stock}</td></tr>`,
+            `<td class="num">${escapeHtml(p.priceUsd)}</td><td class="num">${p.stock}</td></tr>`,
         )
         .join("");
-      return `<section><h2>${escapeHtml(store.name)}</h2><p>${escapeHtml(store.tagline)} ` +
-        `(<code>${escapeHtml(store.storeId)}</code>)</p><table><tr><th>Product</th><th>SKU</th>` +
-        `<th>Price</th><th>Stock</th></tr>${rows}</table></section>`;
+      const badge = cents === cheapest ? `<span class="badge">cheapest for the demo cart</span>` : "";
+      return `<section class="card"><div class="card-head"><div><h3>${escapeHtml(store.name)}</h3>` +
+        `<p class="muted">${escapeHtml(store.tagline)} · <code>${escapeHtml(store.storeId)}</code></p></div>` +
+        `<div class="total"><span>demo cart</span><strong>$${(cents / 100).toFixed(2)}</strong>${badge}</div></div>` +
+        `<table><tr><th>Product</th><th>SKU</th><th class="num">Price</th><th class="num">Stock</th></tr>${rows}</table></section>`;
     })
     .join("");
   const orders = [...state.orders.values()].reverse();
@@ -93,25 +105,63 @@ function dashboard(state, network) {
           (o) =>
             `<tr><td><code>${escapeHtml(o.orderId)}</code></td><td>${escapeHtml(o.storeName)}</td>` +
             `<td>${o.items.map((i) => `${escapeHtml(i.sku)} x${i.qty}`).join(", ")}</td>` +
-            `<td>${escapeHtml(o.totalUsd)}</td><td>${escapeHtml(o.status)}</td>` +
-            `<td>${escapeHtml(o.agentId ?? "-")}</td><td>${escapeHtml(o.createdAt)}</td></tr>`,
+            `<td class="num">${escapeHtml(o.totalUsd)}</td><td><span class="badge">${escapeHtml(o.status)}</span></td>` +
+            `<td>${escapeHtml(o.agentId ?? "-")}</td></tr>`,
         )
         .join("")
-    : `<tr><td colspan="7">No orders yet. Run <code>npm run agent</code> to send a buyer agent shopping.</td></tr>`;
+    : `<tr><td colspan="6" class="muted">No orders yet. Run <code>npm run agent</code> to send a buyer agent shopping.</td></tr>`;
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Addie402</title>
-<style>body{font-family:system-ui,sans-serif;margin:2rem auto;max-width:56rem;padding:0 1rem;line-height:1.45}
-table{border-collapse:collapse;width:100%;margin:.5rem 0 1.5rem}th,td{border:1px solid #ccc;padding:.35rem .6rem;text-align:left}
-code{background:#f2f2f2;padding:.1rem .3rem;border-radius:.25rem}</style></head>
-<body><h1>Addie402</h1>
-<p>An AI-only checkout lane for ordinary stores. Agents read the catalog, quote a cart for free, then pay the
-cart total over x402 on Stellar (<code>${escapeHtml(network)}</code>) to check out. Demo catalog and in-memory
-orders: restarting the server resets the shop.</p>
-<h2>Orders</h2>
-<table><tr><th>Order</th><th>Store</th><th>Items</th><th>Total</th><th>Status</th><th>Agent</th><th>Created</th></tr>
-${orderRows}</table>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Addie402 — add, pay, done</title>
+<style>
+:root{--ink:#17131f;--muted:#6b6478;--violet:#7c3aed;--lilac:#9d7aff;--base:#f5f3ff;--card:#fff;--line:#e6e0f5}
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;color:var(--ink);background:linear-gradient(180deg,var(--base),#fff 420px);line-height:1.55}
+main{max-width:62rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+.hero{padding:2rem 0 1rem}.eyebrow{color:var(--violet);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.8rem}
+h1{font-size:clamp(2.6rem,7vw,4.5rem);line-height:1;margin:.4rem 0}h1 span{color:var(--violet)}
+.lede{font-size:1.15rem;max-width:42rem}.muted{color:var(--muted)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1rem;margin:2rem 0}
+.step,.card{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1.1rem 1.25rem;box-shadow:0 8px 30px rgba(124,58,237,.07)}
+.step b{color:var(--violet)}h2{margin:2.2rem 0 .8rem;font-size:1.6rem}h3{margin:0;font-size:1.25rem}
+.card{margin:1rem 0}.card-head{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:start}
+.total{text-align:right}.total span{display:block;color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em}
+.total strong{font-size:1.6rem;color:var(--violet)}
+.badge{display:inline-block;background:var(--base);color:var(--violet);border:1px solid var(--line);border-radius:999px;padding:.1rem .6rem;font-size:.78rem;font-weight:650;margin-left:.4rem}
+table{border-collapse:collapse;width:100%;margin-top:.8rem}th,td{border-bottom:1px solid var(--line);padding:.45rem .5rem;text-align:left}
+th{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.05em}.num{text-align:right}
+code{background:var(--base);padding:.1rem .35rem;border-radius:.3rem;font-size:.9em}
+pre{background:var(--ink);color:#f5f3ff;border-radius:1rem;padding:1rem 1.25rem;overflow-x:auto}
+a{color:var(--violet)}footer{margin-top:3rem;color:var(--muted);font-size:.95rem}
+</style></head>
+<body><main>
+<header class="hero">
+<p class="eyebrow">x402 on Stellar · ${escapeHtml(network)}</p>
+<h1>Addie<span>402</span></h1>
+<p class="lede"><strong>Addie adds it, pays for it, done.</strong> Online stores are built for humans — pictures,
+carts, checkout buttons. An AI agent cannot press any of that. Addie402 gives a store a checkout lane for
+agents: read the catalog, quote for free, then pay exactly the cart total over x402.</p>
+</header>
+<div class="steps">
+<div class="step"><b>1. Compare</b><p>The agent quotes every store. Quotes are free.</p></div>
+<div class="step"><b>2. Refuse</b><p>Anything over budget is refused. The budget is a hard limit.</p></div>
+<div class="step"><b>3. Pay</b><p>Checkout is priced from the cart itself — exactly the total, no more, no less.</p></div>
+</div>
+<h2>Three stores, one shopping list</h2>
+<p class="muted">Demo cart: notebook, pen, instant noodles, bottled water. With an $0.08 budget, Study Supply Co.
+at $0.09 is refused and Dorm Depot wins at $0.07.</p>
 ${stores}
-</body></html>`;
+<h2>Orders</h2>
+<section class="card"><table><tr><th>Order</th><th>Store</th><th>Items</th><th class="num">Total</th><th>Status</th><th>Agent</th></tr>
+${orderRows}</table></section>
+<h2>Send the agent shopping</h2>
+<pre>npm run agent                 # default list, $0.08 budget
+npm run agent -- --budget 0.06  # too small: refuses, pays nothing</pre>
+<p class="muted">Without a payer key the agent stops at the 402 challenge and prints what would be paid.
+Demo catalog, in-memory orders: restarting the server resets the shop.</p>
+<footer>Built for the Wasit Labs “Build a Mini Agent” workshop ·
+<a href="https://github.com/0xlazycompiler/addie402">GitHub</a> ·
+<a href="https://github.com/wasit-labs/wasit/issues/118">Wasit report</a></footer>
+</main></body></html>`;
 }
 
 export function createRoutes({ facilitatorClient, network, payTo, shopState = createShopState() }) {
