@@ -1,0 +1,24 @@
+{
+  "name": "addie402",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Addie402: an AI-only checkout lane for ordinary stores. Agents compare demo campus stores, quote for free, and pay the cart total over x402 on Stellar.",
+  "license": "MIT",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:template": "node --test test/template/*.test.mjs",
+    "agent": "node client/agent.mjs"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "16.4.1",
+    "@x402/core": "2.31.0",
+    "@x402/express": "2.31.0",
+    "@x402/stellar": "2.31.0",
+    "express": "5.3.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "service": {
+    "start": "npm start",
+    "ready": {
+      "url": "http://127.0.0.1:4413/health",
+      "timeoutSeconds": 60
+    }
+  },
+  "defaultEnvironment": "testnet",
+  "environments": {
+    "testnet": {
+      "baseUrl": "http://127.0.0.1:4413",
+      "network": "stellar:testnet",
+      "operatedByMe": true,
+      "pinned": {
+        "payTo": "GD4LFC2PRYEFJG27W7UFSWJVIVTQQQLAV6MFBQHVOBPKXHR7XQ3CXECC",
+        "asset": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA"
+      }
+    },
+    "mainnet": {
+      "baseUrl": "http://127.0.0.1:4414",
+      "network": "stellar:pubnet",
+      "operatedByMe": true,
+      "rpcUrl": "https://mainnet.sorobanrpc.com",
+      "maxRunUsd": 1,
+      "pinned": {
+        "payTo": "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF",
+        "asset": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75"
+      }
+    }
+  },
+  "endpoints": [
+    {
+      "name": "checkout",
+      "protocol": "x402",
+      "path": "/checkout",
+      "method": "POST",
+      "body": {
+        "storeId": "dorm-depot",
+        "items": [
+          {
+            "sku": "notebook",
+            "qty": 1
+          },
+          {
+            "sku": "pen",
+            "qty": 1
+          }
+        ],
+        "agentId": "wasit-check"
+      },
+      "reject": {
+        "body": {
+          "storeId": "dorm-depot",
+          "items": [
+            {
+              "sku": "no-such-sku",
+              "qty": 1
+            }
+          ]
+        },
+        "note": "a cart with an unknown sku must be refused and not settled"
+      }
+    }
+  ]
+}
