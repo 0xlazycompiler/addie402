@@ -17,6 +17,7 @@ import { decodePaymentRequiredHeader } from "@x402/core/http";
 import { createEd25519Signer } from "@x402/stellar";
 import { ExactStellarScheme } from "@x402/stellar/exact/client";
 import { centsToUsd, chooseCheapestStore } from "../src/shop.mjs";
+import { createInterface } from "node:readline/promises";
 
 function parseArgs(argv) {
   const args = {
@@ -72,7 +73,30 @@ async function postJson(url, body, headers = {}) {
   });
 }
 
-const { baseUrl, budgetCents, items, agentId } = parseArgs(process.argv.slice(2));
+const parsed = parseArgs(process.argv.slice(2));
+let { baseUrl, budgetCents, items, agentId } = parsed;
+
+// Interactive input: running in a terminal without flags asks for the budget and list,
+// so a person (or a demo recording) sees where the numbers come from. Enter keeps the default.
+if (process.stdin.isTTY && process.argv.length <= 2) {
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  const budgetAnswer = (await rl.question("Budget in USD [0.08]: ")).trim();
+  if (budgetAnswer) budgetCents = Math.round(Number(budgetAnswer) * 100);
+  const itemsAnswer = (await rl.question(
+    "Shopping list sku:qty, comma separated [notebook:1,pen:1,instant-noodles:1,bottled-water:1]: ",
+  )).trim();
+  if (itemsAnswer) {
+    items = itemsAnswer.split(",").map((part) => {
+      const [sku, qty] = part.split(":");
+      return { sku: sku.trim(), qty: qty === undefined ? 1 : Number(qty) };
+    });
+  }
+  rl.close();
+  if (!Number.isInteger(budgetCents) || budgetCents < 1) {
+    console.error("Budget must be a positive USD amount, e.g. 0.08");
+    process.exit(2);
+  }
+}
 
 console.log(`Addie402 buyer agent: budget ${centsToUsd(budgetCents)}, list ${items.map((i) => `${i.sku} x${i.qty}`).join(", ")}`);
 const { stores } = await getJson(`${baseUrl}/stores`);
