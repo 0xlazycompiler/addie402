@@ -199,3 +199,7 @@ out of git.
 ## License
 
 MIT. See [LICENSE](LICENSE). Built from the wasit-starter template (MIT, Wasit Labs).
+
+## Wasit submission
+
+Testnet payment checks (X402-01 to X402-11) pass against the OpenZeppelin Built on Stellar facilitator; see the Wasit report issue for transaction references.
