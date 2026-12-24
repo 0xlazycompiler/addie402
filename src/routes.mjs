@@ -19,7 +19,13 @@ import express from "express";
 import { readFileSync } from "node:fs";
 import { paymentMiddlewareFromConfig } from "@x402/express";
 import { ExactStellarScheme } from "@x402/stellar/exact/server";
-import { ShopError, createShopState, placeOrder, quoteCart, storeView } from "./shop.mjs";
+import {
+  ShopError,
+  createShopState,
+  placeOrder,
+  quoteCart,
+  storeView,
+} from "./shop.mjs";
 
 // Fallback challenge price for a cart whose total cannot be computed (invalid body). A valid cart is always
 // priced at its own total; demo carts run $0.05-$0.10 and quoteCart caps any cart at $1.00.
@@ -36,7 +42,8 @@ const BODY_LIMIT_BYTES = 16 * 1024;
  */
 function parseCartBody(req, _res, next) {
   const isCartPost =
-    req.method === "POST" && ["/quote", "/quote/", ROUTE, `${ROUTE}/`].includes(req.path);
+    req.method === "POST" &&
+    ["/quote", "/quote/", ROUTE, `${ROUTE}/`].includes(req.path);
   if (!isCartPost) return next();
   const chunks = [];
   let size = 0;
@@ -47,16 +54,25 @@ function parseCartBody(req, _res, next) {
     else chunks.push(chunk);
   });
   req.on("end", () => {
-    const contentType = String(req.headers["content-type"] ?? "").split(";")[0].trim().toLowerCase();
+    const contentType = String(req.headers["content-type"] ?? "")
+      .split(";")[0]
+      .trim()
+      .toLowerCase();
     if (tooLarge) {
       req.addie402BodyError = { status: 413, error: "body is over 16 KB" };
     } else if (contentType !== "application/json") {
-      req.addie402BodyError = { status: 400, error: "send the cart as application/json" };
+      req.addie402BodyError = {
+        status: 400,
+        error: "send the cart as application/json",
+      };
     } else {
       try {
         req.body = JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
       } catch {
-        req.addie402BodyError = { status: 400, error: "body is not valid JSON" };
+        req.addie402BodyError = {
+          status: 400,
+          error: "body is not valid JSON",
+        };
       }
     }
     if (req.body === undefined) req.body = {};
@@ -70,7 +86,13 @@ function parseCartBody(req, _res, next) {
 }
 
 const escapeHtml = (value) =>
-  String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  String(value).replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ],
+  );
 
 function dashboard(state, network) {
   const cartSkus = ["notebook", "pen", "instant-noodles", "bottled-water"];
@@ -92,11 +114,16 @@ function dashboard(state, network) {
             `<td class="num">${escapeHtml(p.priceUsd)}</td><td class="num">${p.stock}</td></tr>`,
         )
         .join("");
-      const badge = cents === cheapest ? `<span class="badge">cheapest for the demo cart</span>` : "";
-      return `<section class="card"><div class="card-head"><div><h3>${escapeHtml(store.name)}</h3>` +
+      const badge =
+        cents === cheapest
+          ? `<span class="badge">cheapest for the demo cart</span>`
+          : "";
+      return (
+        `<section class="card"><div class="card-head"><div><h3>${escapeHtml(store.name)}</h3>` +
         `<p class="muted">${escapeHtml(store.tagline)} · <code>${escapeHtml(store.storeId)}</code></p></div>` +
         `<div class="total"><span>demo cart</span><strong>$${(cents / 100).toFixed(2)}</strong>${badge}</div></div>` +
-        `<table><tr><th>Product</th><th>SKU</th><th class="num">Price</th><th class="num">Stock</th></tr>${rows}</table></section>`;
+        `<table><tr><th>Product</th><th>SKU</th><th class="num">Price</th><th class="num">Stock</th></tr>${rows}</table></section>`
+      );
     })
     .join("");
   const orders = [...state.orders.values()].reverse();
@@ -113,7 +140,7 @@ function dashboard(state, network) {
     : `<tr><td colspan="6" class="muted">No orders yet. Run <code>npm run agent</code> to send a buyer agent shopping.</td></tr>`;
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Addie402 — add, pay, done</title><link rel="icon" href="/logo.jpg">
+<title>Addie402 — add, pay, done</title><link rel="icon" href="/logo.png">
 <style>
 :root{--ink:#17131f;--muted:#6b6478;--violet:#7c3aed;--lilac:#9d7aff;--base:#f5f3ff;--card:#fff;--line:#e6e0f5}
 *{box-sizing:border-box}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;color:var(--ink);background:linear-gradient(180deg,var(--base),#fff 420px);line-height:1.55}
@@ -141,7 +168,7 @@ pre{background:var(--ink);color:#f5f3ff;border-radius:1rem;padding:1rem 1.25rem;
 a{color:var(--violet)}footer{margin-top:3rem;color:var(--muted);font-size:.95rem}
 </style></head>
 <body>
-<nav><a class="brand" href="#top"><img src="/logo.jpg" alt="Addie402 logo">Addie<span>402</span></a>
+<nav><a class="brand" href="#top"><img src="/logo.png" alt="Addie402 logo">Addie<span>402</span></a>
 <a href="#shop">Shop</a><a href="#how">How it works</a><a href="#roadmap">Roadmap</a><a href="#tutorial">Tutorial</a>
 <a href="https://youtu.be/C6CYoTFuyrU">Demo</a><a href="https://github.com/0xlazycompiler/addie402">GitHub</a></nav>
 <main id="top">
@@ -186,37 +213,62 @@ npx -y @wasit-dev/cli@0.8.0 run --read-only --start</pre></section>
 </main></body></html>`;
 }
 
-export function createRoutes({ facilitatorClient, network, payTo, shopState = createShopState() }) {
+export function createRoutes({
+  facilitatorClient,
+  network,
+  payTo,
+  shopState = createShopState(),
+}) {
   const router = express.Router();
 
   // Free: Wasit waits for this address before a run (service.ready in wasit.config.json).
   router.get("/health", (_req, res) => res.json({ ok: true, network }));
 
-  router.get("/", (_req, res) => res.type("html").send(dashboard(shopState, network)));
+  router.get("/", (_req, res) =>
+    res.type("html").send(dashboard(shopState, network)),
+  );
 
-  router.get("/logo.jpg", (_req, res) => {
+  router.get("/logo.png", (_req, res) => {
     try {
-      res.type("jpg").send(readFileSync(new URL("../docs/logo.jpg", import.meta.url)));
+      res
+        .type("png")
+        .send(readFileSync(new URL("../docs/logo.png", import.meta.url)));
     } catch {
       res.status(404).json({ error: "logo not found" });
     }
   });
 
   router.get("/stores", (_req, res) =>
-    res.json({ stores: shopState.stores.map(({ storeId, name, tagline }) => ({ storeId, name, tagline })) }),
+    res.json({
+      stores: shopState.stores.map(({ storeId, name, tagline }) => ({
+        storeId,
+        name,
+        tagline,
+      })),
+    }),
   );
 
   router.get("/stores/:storeId/catalog", (req, res) => {
-    const store = shopState.stores.find((s) => s.storeId === req.params.storeId);
-    if (!store) return res.status(404).json({ error: `unknown store: ${req.params.storeId.slice(0, 60)}` });
+    const store = shopState.stores.find(
+      (s) => s.storeId === req.params.storeId,
+    );
+    if (!store)
+      return res
+        .status(404)
+        .json({ error: `unknown store: ${req.params.storeId.slice(0, 60)}` });
     return res.json(storeView(store));
   });
 
-  router.get("/orders", (_req, res) => res.json({ orders: [...shopState.orders.values()].reverse() }));
+  router.get("/orders", (_req, res) =>
+    res.json({ orders: [...shopState.orders.values()].reverse() }),
+  );
 
   router.get("/orders/:orderId", (req, res) => {
     const order = shopState.orders.get(req.params.orderId);
-    if (!order) return res.status(404).json({ error: `unknown order: ${req.params.orderId.slice(0, 60)}` });
+    if (!order)
+      return res
+        .status(404)
+        .json({ error: `unknown order: ${req.params.orderId.slice(0, 60)}` });
     return res.json(order);
   });
 
@@ -226,12 +278,17 @@ export function createRoutes({ facilitatorClient, network, payTo, shopState = cr
   // Free quote: price a cart without paying. An invalid cart is a plain 400 here.
   router.post("/quote", (req, res) => {
     if (req.addie402BodyError) {
-      return res.status(req.addie402BodyError.status).json({ error: req.addie402BodyError.error });
+      return res
+        .status(req.addie402BodyError.status)
+        .json({ error: req.addie402BodyError.error });
     }
     try {
-      return res.json(quoteCart(shopState.stores, req.body?.storeId, req.body?.items));
+      return res.json(
+        quoteCart(shopState.stores, req.body?.storeId, req.body?.items),
+      );
     } catch (error) {
-      if (error instanceof ShopError) return res.status(error.status).json({ error: error.message });
+      if (error instanceof ShopError)
+        return res.status(error.status).json({ error: error.message });
       throw error;
     }
   });
@@ -247,7 +304,8 @@ export function createRoutes({ facilitatorClient, network, payTo, shopState = cr
             price: (context) => {
               try {
                 const body = context.adapter.getBody();
-                return quoteCart(shopState.stores, body?.storeId, body?.items).totalUsd;
+                return quoteCart(shopState.stores, body?.storeId, body?.items)
+                  .totalUsd;
               } catch {
                 return PRICE;
               }
@@ -256,7 +314,8 @@ export function createRoutes({ facilitatorClient, network, payTo, shopState = cr
             payTo,
             maxTimeoutSeconds: LIFETIME_SECONDS,
           },
-          description: "Addie402 checkout: pay the cart total to place the order",
+          description:
+            "Addie402 checkout: pay the cart total to place the order",
         },
       },
       facilitatorClient,
@@ -267,10 +326,15 @@ export function createRoutes({ facilitatorClient, network, payTo, shopState = cr
   // Paid checkout. Refusals are 4xx, after payment verification, so they are never settled.
   router.post(ROUTE, (req, res) => {
     if (req.addie402BodyError) {
-      return res.status(req.addie402BodyError.status).json({ error: req.addie402BodyError.error });
+      return res
+        .status(req.addie402BodyError.status)
+        .json({ error: req.addie402BodyError.error });
     }
     try {
-      const { order, duplicate } = placeOrder(shopState, { ...req.body, network });
+      const { order, duplicate } = placeOrder(shopState, {
+        ...req.body,
+        network,
+      });
       return res.json({
         ...order,
         duplicate,
@@ -285,7 +349,8 @@ export function createRoutes({ facilitatorClient, network, payTo, shopState = cr
         },
       });
     } catch (error) {
-      if (error instanceof ShopError) return res.status(error.status).json({ error: error.message });
+      if (error instanceof ShopError)
+        return res.status(error.status).json({ error: error.message });
       throw error;
     }
   });
@@ -294,8 +359,15 @@ export function createRoutes({ facilitatorClient, network, payTo, shopState = cr
 
   // An unexpected error gets a short JSON error (no stack trace). An error answer is never settled.
   router.use((error, _req, res, _next) => {
-    const status = Number.isInteger(error?.status) && error.status >= 400 && error.status < 500 ? error.status : 500;
-    res.status(status).json({ error: status === 500 ? "internal error" : "bad request" });
+    const status =
+      Number.isInteger(error?.status) &&
+      error.status >= 400 &&
+      error.status < 500
+        ? error.status
+        : 500;
+    res
+      .status(status)
+      .json({ error: status === 500 ? "internal error" : "bad request" });
   });
 
   return router;
