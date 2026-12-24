@@ -1,10 +1,12 @@
 <p align="center"><img src="docs/logo.png" alt="Addie402 logo" width="160"></p>
 
-# Addie402
+<h1 align="center">Addie402</h1>
 
-[![Wasit](https://github.com/0xlazycompiler/addie402/actions/workflows/wasit.yml/badge.svg?branch=main)](https://github.com/0xlazycompiler/addie402/actions/workflows/wasit.yml)
+<p align="center">
+  <a href="https://github.com/0xlazycompiler/addie402/actions/workflows/wasit.yml"><img src="https://github.com/0xlazycompiler/addie402/actions/workflows/wasit.yml/badge.svg?branch=main" alt="Wasit"></a>
+</p>
 
-**Addie adds it, pays for it, done.**
+<p align="center"><strong>Addie adds it, pays for it, done.</strong></p>
 
 Online stores are built for humans: pictures, carts, checkout buttons. An AI agent cannot press any of
 that. Addie402 gives a store a checkout lane for agents instead. The agent reads the catalog, asks for a
