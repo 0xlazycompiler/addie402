@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.jpg" alt="Addie402 logo" width="160"></p>
+
 # Addie402
 
 [![Wasit](https://github.com/0xlazycompiler/addie402/actions/workflows/wasit.yml/badge.svg?branch=main)](https://github.com/0xlazycompiler/addie402/actions/workflows/wasit.yml)

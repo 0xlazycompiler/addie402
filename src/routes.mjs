@@ -16,6 +16,7 @@
 // first, priced at the PRICE fallback below, because its real total cannot be computed.
 // Note: @x402/express settles every answer below 400, redirects included. Refuse with 4xx or 5xx only.
 import express from "express";
+import { readFileSync } from "node:fs";
 import { paymentMiddlewareFromConfig } from "@x402/express";
 import { ExactStellarScheme } from "@x402/stellar/exact/server";
 import { ShopError, createShopState, placeOrder, quoteCart, storeView } from "./shop.mjs";
@@ -112,14 +113,14 @@ function dashboard(state, network) {
     : `<tr><td colspan="6" class="muted">No orders yet. Run <code>npm run agent</code> to send a buyer agent shopping.</td></tr>`;
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Addie402 — add, pay, done</title>
+<title>Addie402 — add, pay, done</title><link rel="icon" href="/logo.jpg">
 <style>
 :root{--ink:#17131f;--muted:#6b6478;--violet:#7c3aed;--lilac:#9d7aff;--base:#f5f3ff;--card:#fff;--line:#e6e0f5}
 *{box-sizing:border-box}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;color:var(--ink);background:linear-gradient(180deg,var(--base),#fff 420px);line-height:1.55}
 main{max-width:62rem;margin:0 auto;padding:1rem 1.25rem 4rem}
 nav{position:sticky;top:0;z-index:10;display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap;padding:.9rem 1.25rem;background:rgba(245,243,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-nav .brand{font-weight:800;font-size:1.2rem;color:var(--ink);text-decoration:none}nav .brand span{color:var(--violet)}
-nav a{color:var(--muted);text-decoration:none;font-weight:600}nav a:hover{color:var(--violet)}
+nav .brand{display:flex;align-items:center;gap:.55rem;font-weight:800;font-size:1.2rem;color:var(--ink);text-decoration:none}nav .brand span{color:var(--violet)}
+nav .brand img{width:2.1rem;height:2.1rem;border-radius:.6rem}nav a{color:var(--muted);text-decoration:none;font-weight:600}nav a:hover{color:var(--violet)}
 section{scroll-margin-top:5rem}.road{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem}
 .cta{display:inline-block;background:var(--violet);color:#fff!important;padding:.7rem 1.3rem;border-radius:999px;font-weight:700;text-decoration:none;margin:.6rem .5rem 0 0}
 .cta.ghost{background:#fff;color:var(--violet)!important;border:1px solid var(--line)}
@@ -140,7 +141,7 @@ pre{background:var(--ink);color:#f5f3ff;border-radius:1rem;padding:1rem 1.25rem;
 a{color:var(--violet)}footer{margin-top:3rem;color:var(--muted);font-size:.95rem}
 </style></head>
 <body>
-<nav><a class="brand" href="#top">Addie<span>402</span></a>
+<nav><a class="brand" href="#top"><img src="/logo.jpg" alt="Addie402 logo">Addie<span>402</span></a>
 <a href="#shop">Shop</a><a href="#how">How it works</a><a href="#roadmap">Roadmap</a><a href="#tutorial">Tutorial</a>
 <a href="https://youtu.be/C6CYoTFuyrU">Demo</a><a href="https://github.com/0xlazycompiler/addie402">GitHub</a></nav>
 <main id="top">
@@ -192,6 +193,14 @@ export function createRoutes({ facilitatorClient, network, payTo, shopState = cr
   router.get("/health", (_req, res) => res.json({ ok: true, network }));
 
   router.get("/", (_req, res) => res.type("html").send(dashboard(shopState, network)));
+
+  router.get("/logo.jpg", (_req, res) => {
+    try {
+      res.type("jpg").send(readFileSync(new URL("../docs/logo.jpg", import.meta.url)));
+    } catch {
+      res.status(404).json({ error: "logo not found" });
+    }
+  });
 
   router.get("/stores", (_req, res) =>
     res.json({ stores: shopState.stores.map(({ storeId, name, tagline }) => ({ storeId, name, tagline })) }),
