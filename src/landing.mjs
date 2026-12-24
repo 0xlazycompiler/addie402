@@ -1106,48 +1106,275 @@ export function renderLandingPage({ storeViews, orders, network }) {
     .t-prompt { color: var(--lilac); }
     .t-comment { color: #8c82ab; }
 
-    /* ── Footer Brand Moment (video frame 12!) ── */
+    /* ── Interactive Editorial Footer (sticker-trail style × Addie402 video palette) ── */
     .site-footer {
-      text-align: center;
-      padding: 84px 0 60px;
-      background: linear-gradient(180deg, rgba(242, 238, 249, 0.4) 0%, var(--lavender-bg) 100%);
-      border-top: 1px solid rgba(122, 76, 252, 0.1);
+      position: relative;
+      overflow: hidden;
+      background: var(--white);
+      border-top: 1px solid rgba(23, 19, 41, 0.08);
+      padding: 40px 0 36px;
+      user-select: none;
     }
-    .footer-mascot {
-      width: 88px;
-      height: 88px;
-      margin: 0 auto 1.25rem;
-      border-radius: 26px;
-      box-shadow: 0 20px 44px rgba(122, 76, 252, 0.28);
-      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    .footer-inner {
+      position: relative;
+      z-index: 2;
     }
-    .footer-mascot:hover { transform: translateY(-6px) rotate(-4deg); }
-    .footer-tagline-pill {
-      display: inline-block;
-      padding: 10px 24px;
-      border-radius: var(--radius-pill);
-      background: var(--violet);
-      color: var(--white);
-      font-size: clamp(1rem, 2.2vw, 1.25rem);
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      box-shadow: 0 14px 32px rgba(122, 76, 252, 0.28);
+    .footer-sticker-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 3;
     }
-    .footer-links {
+    .trail-sticker {
+      position: absolute;
+      width: 68px;
+      height: 68px;
+      margin-left: -34px;
+      margin-top: -34px;
+      pointer-events: none;
+      will-change: transform, opacity;
+      filter: drop-shadow(0 8px 18px rgba(86, 46, 211, 0.16));
+      animation: sticker-pop 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes sticker-pop {
+      0% {
+        opacity: 0;
+        transform: translate(0, 8px) rotate(var(--rot, 0deg)) scale(0.35);
+      }
+      18% {
+        opacity: 1;
+        transform: translate(0, 0) rotate(var(--rot, 0deg)) scale(1.08);
+      }
+      32% {
+        opacity: 1;
+        transform: translate(0, -4px) rotate(var(--rot, 0deg)) scale(1);
+      }
+      72% {
+        opacity: 0.95;
+        transform: translate(var(--dx, 0px), -14px) rotate(calc(var(--rot, 0deg) + 6deg)) scale(0.96);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--dx, 0px), -28px) rotate(calc(var(--rot, 0deg) + 12deg)) scale(0.75);
+      }
+    }
+    .footer-top-bar {
       display: flex;
       justify-content: center;
+      margin-bottom: 52px;
+    }
+    .footer-mini-nav {
+      display: inline-flex;
+      align-items: center;
+      background: var(--lavender-bg);
+      border: 1px solid rgba(122, 76, 252, 0.12);
+      border-radius: 14px;
+      padding: 4px;
+      gap: 2px;
       flex-wrap: wrap;
-      gap: 1.4rem;
-      margin-top: 2rem;
-      font-size: 0.9rem;
+      justify-content: center;
+    }
+    .footer-mini-nav a {
+      padding: 7px 18px;
+      font-size: 0.82rem;
       font-weight: 600;
+      color: var(--ink-soft);
+      border-radius: 10px;
+      position: relative;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .footer-mini-nav a + a::before {
+      content: "";
+      position: absolute;
+      left: -2px;
+      top: 26%;
+      bottom: 26%;
+      width: 1px;
+      background: rgba(23, 19, 41, 0.1);
+    }
+    .footer-mini-nav a:hover {
+      background: var(--white);
+      color: var(--violet);
+    }
+    .footer-mini-nav a:hover::before,
+    .footer-mini-nav a:hover + a::before {
+      opacity: 0;
+    }
+    .footer-newsletter {
+      max-width: 600px;
+      margin: 0 auto 64px;
+      user-select: text;
+    }
+    .footer-newsletter h3 {
+      margin: 0 0 4px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .footer-newsletter p {
+      margin: 0 0 18px;
+      font-size: 0.86rem;
       color: var(--muted);
     }
-    .footer-links a:hover { color: var(--violet); }
-    .footer-note {
-      margin-top: 1.25rem;
+    .newsletter-form {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .newsletter-input {
+      width: 100%;
+      height: 58px;
+      padding: 0 26px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--ink);
+      background: var(--white);
+      font-family: var(--font-sans);
+      font-size: 1.15rem;
+      font-weight: 500;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .newsletter-input::placeholder { color: #b5adc9; }
+    .newsletter-input:focus {
+      border-color: var(--violet);
+      box-shadow: 0 0 0 4px rgba(122, 76, 252, 0.14);
+    }
+    .newsletter-status {
+      margin: -4px 0 0;
       font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--violet);
+      min-height: 1.2em;
+      text-align: center;
+    }
+    .footer-tagline-zone {
+      position: relative;
+      padding: 20px 0 58px;
+      min-height: 150px;
+      display: flex;
+      align-items: center;
+    }
+    .footer-big-word {
+      margin: 0;
+      font-size: clamp(3.4rem, 11vw, 7.6rem);
+      font-weight: 800;
+      line-height: 0.96;
+      letter-spacing: -0.055em;
+      color: var(--ink);
+      transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .footer-big-word .word-dot { color: var(--violet); }
+    .footer-big-word.is-swapping {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    .footer-hint {
+      position: absolute;
+      right: 0;
+      bottom: 62px;
+      font-family: var(--font-script);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--lilac);
+      transform: rotate(-4deg);
+      pointer-events: none;
+    }
+    .footer-bottom {
+      display: grid;
+      grid-template-columns: 1.2fr 2fr auto;
+      gap: 2.5rem;
+      align-items: start;
+      padding-top: 28px;
+      border-top: 1px solid rgba(23, 19, 41, 0.08);
+    }
+    .footer-socials {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .social-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1.2px solid rgba(23, 19, 41, 0.22);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      background: var(--white);
+      transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+    }
+    .social-circle:hover {
+      border-color: var(--violet);
+      background: var(--violet);
+      color: var(--white);
+      transform: translateY(-2px);
+    }
+    .social-circle svg { width: 17px; height: 17px; }
+    .footer-cols {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+    .footer-col h4 {
+      margin: 0 0 0.7rem;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .footer-col a {
+      display: block;
+      padding: 3px 0;
+      font-size: 0.84rem;
       color: var(--muted);
+      font-weight: 500;
+      transition: color 0.16s ease;
+    }
+    .footer-col a:hover { color: var(--violet); }
+    .footer-net-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--lavender-bg);
+      border: 1px solid rgba(122, 76, 252, 0.16);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--indigo);
+      white-space: nowrap;
+    }
+    .footer-net-pill::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--violet);
+    }
+    .footer-copy {
+      margin: 28px 0 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .footer-copy strong { color: var(--ink); }
+    @media (max-width: 820px) {
+      .footer-bottom {
+        grid-template-columns: 1fr;
+        gap: 1.75rem;
+      }
+      .footer-hint { display: none; }
+      .footer-tagline-zone { padding-bottom: 36px; min-height: 110px; }
     }
 
     /* ── Reveal animations ── */
@@ -1525,17 +1752,81 @@ export function renderLandingPage({ storeViews, orders, network }) {
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container">
-      <img src="/logo.png" alt="Addie402 cloud mascot" class="footer-mascot">
-      <div><span class="footer-tagline-pill">Addie adds it, pays for it, done.</span></div>
-      <div class="footer-links">
-        <a href="https://github.com/0xlazycompiler/addie402" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://github.com/wasit-labs/wasit/issues/118" target="_blank" rel="noopener">Wasit report #118</a>
-        <a href="https://stellar.expert/explorer/testnet/tx/53f8417f1e817b2b56df3d7aef5c0e9501e8dc63593250b37b68f25a04ef2a5a" target="_blank" rel="noopener">Settlement tx ↗</a>
-        <a href="https://youtu.be/C6CYoTFuyrU" target="_blank" rel="noopener">YouTube demo ↗</a>
+  <footer class="site-footer" id="siteFooter">
+    <div class="footer-sticker-layer" id="stickerLayer" aria-hidden="true"></div>
+    <div class="container footer-inner">
+      <div class="footer-top-bar">
+        <nav class="footer-mini-nav" aria-label="Footer quick links">
+          <a href="#sneak-peek">Sneak peek</a>
+          <a href="#how">How it works</a>
+          <a href="#stores">Stores</a>
+          <a href="#tutorial">Quickstart</a>
+        </nav>
       </div>
-      <p class="footer-note">Built for the Wasit Labs “Build a Mini Agent” workshop · x402 on Stellar · MIT License</p>
+
+      <div class="footer-newsletter">
+        <h3>Newsletter</h3>
+        <p>Get notified when Addie402 connects to real stores and marketplaces.</p>
+        <form class="newsletter-form" id="newsletterForm">
+          <input class="newsletter-input" id="newsletterInput" type="email" placeholder="Your email address" aria-label="Your email address" required>
+          <button class="btn btn-dark" type="submit">Subscribe</button>
+          <p class="newsletter-status" id="newsletterStatus" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <div class="footer-tagline-zone">
+        <h2 class="footer-big-word" id="footerBigWord">Add it<span class="word-dot">.</span></h2>
+        <span class="footer-hint">move your cursor around ↓</span>
+      </div>
+
+      <div class="footer-bottom">
+        <div class="footer-socials" aria-label="Project links">
+          <a class="social-circle" href="https://github.com/0xlazycompiler/addie402" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.19-1.49 3.15-1.18 3.15-1.18.63 1.58.24 2.75.12 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+          </a>
+          <a class="social-circle" href="https://youtu.be/C6CYoTFuyrU" target="_blank" rel="noopener" aria-label="YouTube demo" title="YouTube demo">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.76-1.77C18.27 5 12 5 12 5s-6.27 0-7.84.43A2.5 2.5 0 0 0 2.4 7.2C2 8.77 2 12 2 12s0 3.23.4 4.8a2.5 2.5 0 0 0 1.76 1.77C5.73 19 12 19 12 19s6.27 0 7.84-.43a2.5 2.5 0 0 0 1.76-1.77c.4-1.57.4-4.8.4-4.8s0-3.23-.4-4.8ZM10 15.2V8.8l5.2 3.2-5.2 3.2Z"/></svg>
+          </a>
+          <a class="social-circle" href="https://stellar.expert/explorer/testnet/tx/53f8417f1e817b2b56df3d7aef5c0e9501e8dc63593250b37b68f25a04ef2a5a" target="_blank" rel="noopener" aria-label="Stellar Explorer transaction" title="Stellar Explorer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+          </a>
+          <a class="social-circle" href="https://github.com/wasit-labs/wasit/issues/118" target="_blank" rel="noopener" aria-label="Wasit report" title="Wasit report #118">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+          </a>
+        </div>
+
+        <div class="footer-cols">
+          <div class="footer-col">
+            <h4>Product</h4>
+            <a href="#sneak-peek">Sneak peek</a>
+            <a href="#how">How it works</a>
+            <a href="#stores">Campus stores</a>
+            <a href="#orders">Order book</a>
+          </div>
+          <div class="footer-col">
+            <h4>Resources</h4>
+            <a href="#tutorial">Quickstart</a>
+            <a href="https://github.com/0xlazycompiler/addie402" target="_blank" rel="noopener">GitHub repo</a>
+            <a href="https://github.com/wasit-labs/wasit/issues/118" target="_blank" rel="noopener">Wasit report #118</a>
+            <a href="https://youtu.be/C6CYoTFuyrU" target="_blank" rel="noopener">YouTube demo</a>
+          </div>
+          <div class="footer-col">
+            <h4>Built on</h4>
+            <a href="https://www.x402.org" target="_blank" rel="noopener">x402 protocol</a>
+            <a href="https://stellar.org" target="_blank" rel="noopener">Stellar testnet</a>
+            <a href="https://github.com/wasit-labs/wasit-starter" target="_blank" rel="noopener">wasit-starter</a>
+          </div>
+        </div>
+
+        <div>
+          <span class="footer-net-pill">${safeNetwork}</span>
+        </div>
+      </div>
+
+      <div class="footer-copy">
+        <span><strong>Addie402</strong> — Addie adds it, pays for it, done.</span>
+        <span>Built for Wasit Labs “Build a Mini Agent” workshop · MIT License</span>
+      </div>
     </div>
   </footer>
 
@@ -1794,6 +2085,94 @@ export function renderLandingPage({ storeViews, orders, network }) {
       } catch {
         copyCli.textContent = "Select & copy";
       }
+    });
+
+    // ── Interactive Footer: Rotating Big Tagline + Cursor Sticker Trail ──
+    const footer = document.getElementById("siteFooter");
+    const stickerLayer = document.getElementById("stickerLayer");
+    const footerBigWord = document.getElementById("footerBigWord");
+    const newsletterForm = document.getElementById("newsletterForm");
+    const newsletterInput = document.getElementById("newsletterInput");
+    const newsletterStatus = document.getElementById("newsletterStatus");
+
+    newsletterForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = newsletterInput.value.trim();
+      if (!email) return;
+      newsletterStatus.textContent = "Thanks! (Demo only — follow the GitHub repo for live updates.)";
+      newsletterInput.value = "";
+    });
+
+    const footerPhrases = ["Add it", "Pay it", "Shop smarter", "Done"];
+    let phraseIdx = 0;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduceMotion) {
+      setInterval(() => {
+        footerBigWord.classList.add("is-swapping");
+        setTimeout(() => {
+          phraseIdx = (phraseIdx + 1) % footerPhrases.length;
+          footerBigWord.innerHTML = footerPhrases[phraseIdx] + '<span class="word-dot">.</span>';
+          footerBigWord.classList.remove("is-swapping");
+        }, 280);
+      }, 2800);
+    }
+
+    const STICKERS = [
+      // Electric violet lightning coin
+      '<svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="27" fill="#7a4cfc" stroke="#171329" stroke-width="3"/><path d="M35 14L20 35h11l-2 15 15-21H33l2-15Z" fill="#fcfaf0" stroke="#171329" stroke-width="2.6" stroke-linejoin="round"/></svg>',
+      // Soft lilac price tag ($0.07)
+      '<svg viewBox="0 0 64 64" fill="none"><path d="M10 34L32 12h20v20L30 54 10 34Z" fill="#af96fe" stroke="#171329" stroke-width="3" stroke-linejoin="round"/><circle cx="43" cy="21" r="4" fill="#fcfaf0" stroke="#171329" stroke-width="2.4"/><text x="29" y="39" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="13" fill="#171329" transform="rotate(-45 29 36)">7¢</text></svg>',
+      // Sky periwinkle shopping basket
+      '<svg viewBox="0 0 64 64" fill="none"><path d="M18 26l8-13M46 26l-8-13" stroke="#171329" stroke-width="3" stroke-linecap="round"/><path d="M10 26h44l-6 26H16L10 26Z" fill="#8db8ff" stroke="#171329" stroke-width="3" stroke-linejoin="round"/><path d="M23 34v11M32 34v11M41 34v11" stroke="#171329" stroke-width="2.8" stroke-linecap="round"/></svg>',
+      // Cream receipt slip
+      '<svg viewBox="0 0 64 64" fill="none"><path d="M16 10h32v44l-6-4-5 4-5-4-5 4-5-4-6 4V10Z" fill="#fcfaf0" stroke="#171329" stroke-width="3" stroke-linejoin="round"/><path d="M24 22h16M24 31h12M24 40h15" stroke="#7a4cfc" stroke-width="3" stroke-linecap="round"/></svg>',
+      // Orchid checkmark badge
+      '<svg viewBox="0 0 64 64" fill="none"><rect x="9" y="9" width="46" height="46" rx="14" fill="#e6a8f5" stroke="#171329" stroke-width="3"/><path d="M21 33l8 8 15-16" stroke="#171329" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      // Cute mini Addie cloud face
+      '<svg viewBox="0 0 64 64" fill="none"><path d="M14 44c-6 0-10-4-10-10 0-5 4-9 9-10 2-8 9-14 19-14 9 0 16 6 19 14 5 1 9 5 9 10 0 6-4 10-10 10H14Z" fill="#a98ffe" stroke="#171329" stroke-width="3" stroke-linejoin="round"/><rect x="19" y="25" width="26" height="14" rx="7" fill="#171329"/><ellipse cx="27" cy="32" rx="3" ry="4" fill="#ffffff"/><ellipse cx="37" cy="32" rx="3" ry="4" fill="#ffffff"/></svg>',
+      // Sparkle star
+      '<svg viewBox="0 0 64 64" fill="none"><path d="M32 6l7 19 19 7-19 7-7 19-7-19-19-7 19-7 7-19Z" fill="#fcfaf0" stroke="#171329" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="32" r="5" fill="#7a4cfc"/></svg>',
+    ];
+
+    let lastX = -999;
+    let lastY = -999;
+    let stickerIdx = 0;
+
+    function spawnSticker(clientX, clientY) {
+      if (reduceMotion) return;
+      const rect = footer.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      const dist = Math.hypot(x - lastX, y - lastY);
+      if (dist < 62) return;
+      lastX = x;
+      lastY = y;
+
+      const el = document.createElement("div");
+      el.className = "trail-sticker";
+      el.style.left = x + "px";
+      el.style.top = y + "px";
+      const rot = (Math.random() * 28 - 14).toFixed(1) + "deg";
+      const dx = (Math.random() * 24 - 12).toFixed(1) + "px";
+      el.style.setProperty("--rot", rot);
+      el.style.setProperty("--dx", dx);
+      el.innerHTML = STICKERS[stickerIdx % STICKERS.length];
+      stickerIdx += 1;
+      stickerLayer.appendChild(el);
+
+      if (stickerLayer.childElementCount > 18) {
+        stickerLayer.removeChild(stickerLayer.firstElementChild);
+      }
+      setTimeout(() => el.remove(), 1200);
+    }
+
+    footer.addEventListener("pointermove", (e) => {
+      if (e.target.closest("input, button, a")) return;
+      spawnSticker(e.clientX, e.clientY);
+    });
+    footer.addEventListener("pointerleave", () => {
+      lastX = -999;
+      lastY = -999;
     });
   </script>
 </body>
